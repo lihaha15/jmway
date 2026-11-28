@@ -360,6 +360,7 @@ async function descramble(buff, pieces) {
 
 // ============================== 主流程 ==============================
 var SECRET = '185Hcomic3PAPP7R';
+var API_HOSTS = ['https://www.cdngwc.net', 'https://www.cdngwc.club', 'https://www.cdngwc.cc'];
 var dlStarted = false;
 
 async function __startDownload(code) {
@@ -388,7 +389,15 @@ async function __startDownload(code) {
       'accept-language': 'zh-CN,zh;q=0.9'
     };
     log('[下载] 请求漫画信息 id=' + code + ' ts=' + ts);
-    var resp = await fetchJsonRetry('https://www.cdngwc.cc/comic_read?id=' + code, apiHeaders, 3);
+    var resp = null;
+    for (var hi = 0; hi < API_HOSTS.length && !resp; hi++) {
+      try {
+        resp = await fetchJsonRetry(API_HOSTS[hi] + '/comic_read?id=' + code, apiHeaders, 1);
+        log('[下载] 接口可用：' + API_HOSTS[hi]);
+      } catch (e) {
+        log('[下载] 接口不可用：' + API_HOSTS[hi] + '（' + (e && e.message ? e.message : e) + '）');
+      }
+    }
     if (!resp || !resp.data) throw new Error('接口响应缺少 data 字段');
 
     var keyHex = md5hex(String(ts) + SECRET);

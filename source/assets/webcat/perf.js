@@ -79,6 +79,97 @@
       }
     }
 
+    // ===== 2026-11-28 动态广告位：先找文字为 AD 的标签，再向上取最外层随机类名 =====
+    // 站点每页/每次加载会换随机类名（如 ae65e2-f_1、c01fba-d3_89），
+    // 写死类名会失效，所以从 AD 标签反查，再按类名整组删除。
+    var RAND_TOKEN = /(?:^|\s)([0-9a-f]{4,10}-[A-Za-z0-9_\-]{2,})(?=\s|$)/;
+
+    function randTokenOf(el) {
+      try {
+        var cls = (el && el.getAttribute && el.getAttribute('class')) || '';
+        var m = String(cls).match(RAND_TOKEN);
+        return m ? m[1] : '';
+      } catch (e) { return ''; }
+    }
+
+    function removeRandomAdBlocks(root) {
+      try {
+        var d = root.nodeType === 9 ? root : (root.ownerDocument || doc);
+        if (!d) return 0;
+        var names = {}, i, j, el, txt, topName;
+        var notices = d.querySelectorAll('.group-notice');
+        for (i = 0; i < notices.length; i++) {
+          txt = (notices[i].textContent || '').replace(/\s+/g, '').toUpperCase();
+          if (txt && txt.indexOf('AD') !== 0) continue;
+          el = notices[i].parentElement;
+          topName = '';
+          while (el && el !== d.documentElement) {
+            var t = randTokenOf(el);
+            if (t) topName = t;
+            el = el.parentElement;
+          }
+          if (topName) names[topName] = 1;
+        }
+        // 兜底：没有 AD 标签的广告位（如 photo_center_games_1）
+        var boxes = d.querySelectorAll('div[data-group][data-show]');
+        for (i = 0; i < boxes.length; i++) {
+          var bt = randTokenOf(boxes[i]);
+          if (bt) names[bt] = 1;
+        }
+        var removed = 0;
+        for (var name in names) {
+          if (!names.hasOwnProperty(name)) continue;
+          var list = d.querySelectorAll('[class*="' + name + '"]');
+          for (j = list.length - 1; j >= 0; j--) {
+            var node = list[j];
+            if (!node || node === d.body || node === d.documentElement) continue;
+            if (node.parentNode) { node.parentNode.removeChild(node); removed++; }
+          }
+        }
+        return removed;
+      } catch (e) { return 0; }
+    }
+
+    // 固定结构广告：弹窗、友链、年龄验证；删完顺便清遮罩
+    // 注：.news_card / .pop-list / .owl-pop2_img 都在这些弹窗内部，
+    // 随父级一起删除，不单独全局匹配，避免误伤站内正常列表。
+    var AD_UI_SEL = ['[data-ad-group]', '.ad-wrapper', '.float_right',
+                     '#guide-modal', '#headelikes_modal', '#app_modal',
+                     '#fools-day-2024-modal', '#billboard-modal'];
+
+    function removeAdUiIn(root) {
+      try {
+        var d = root.nodeType === 9 ? root : (root.ownerDocument || doc);
+        if (!d) return 0;
+        var n = 0, s, i;
+        for (s = 0; s < AD_UI_SEL.length; s++) {
+          var list = d.querySelectorAll(AD_UI_SEL[s]);
+          for (i = list.length - 1; i >= 0; i--) {
+            var el = list[i];
+            if (!el || el === d.body || el === d.documentElement) continue;
+            if (el.parentNode) { el.parentNode.removeChild(el); n++; }
+          }
+        }
+        var open = false;
+        var modals = d.querySelectorAll('.modal');
+        for (i = 0; i < modals.length; i++) {
+          if (modals[i].style && modals[i].style.display === 'block') { open = true; break; }
+        }
+        if (!open) {
+          var backs = d.querySelectorAll('.modal-backdrop');
+          for (i = backs.length - 1; i >= 0; i--) {
+            if (backs[i].parentNode) backs[i].parentNode.removeChild(backs[i]);
+          }
+          if (d.body) {
+            d.body.classList.remove('modal-open');
+            d.body.style.removeProperty('overflow');
+            d.body.style.removeProperty('padding-right');
+          }
+        }
+        return n;
+      } catch (e) { return 0; }
+    }
+
     // 新版站点把广告 class 换掉了，旧的 .ae65e2-f_1 已经匹配不到。
     // 新规则：XPath //div[text()='AD']，命中后删掉它的父元素（整块广告位）。
     // 参数 7 = XPathResult.ORDERED_NODE_SNAPSHOT_TYPE，快照可安全边删边读。
@@ -123,7 +214,7 @@
 
     function killAds() {
       ensureAdStyle(doc);
-      var n = removeAdsIn(doc) + removeTextAdIn(doc);
+      var n = removeAdsIn(doc) + removeTextAdIn(doc) + removeRandomAdBlocks(doc) + removeAdUiIn(doc);
       try {
         var frames = doc.querySelectorAll('iframe');
         for (var i = 0; i < frames.length; i++) {
@@ -131,7 +222,7 @@
             var d = frames[i].contentDocument;
             if (d) {
               ensureAdStyle(d);
-              n += removeAdsIn(d) + removeTextAdIn(d);
+              n += removeAdsIn(d) + removeTextAdIn(d) + removeRandomAdBlocks(d) + removeAdUiIn(d);
             }
           } catch (e) {}
         }
@@ -163,8 +254,10 @@
         setInterval(function () {
           if (doc.hidden) return;
           hideAds();
-          // XPath 全文档扫描开销偏高，每 2 秒跑一次，兼顾后插入的广告
-          if ((tick++ & 1) === 0) sweepTextAds();
+          // 每秒清一次动态广告位（查询量很小）
+          removeRandomAdBlocks(doc);
+          // 每 2 秒跑一次 XPath / 固定结构广告
+          if ((tick++ & 1) === 0) { sweepTextAds(); removeAdUiIn(doc); }
         }, 1000);
       } catch (e) {}
       window.addEventListener('pageshow', killAds, false);

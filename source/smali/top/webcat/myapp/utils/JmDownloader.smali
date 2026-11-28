@@ -149,6 +149,36 @@
 .method public static start(Landroid/app/Activity;Ljava/lang/String;)V
     .registers 10
 
+    sget v0, Landroid/os/Build$VERSION;->SDK_INT:I
+
+    const/16 v1, 0x17
+
+    if-lt v0, v1, :perm_ok
+
+    const-string v1, "android.permission.WRITE_EXTERNAL_STORAGE"
+
+    invoke-static {p0, v1}, Landroidx/core/app/ActivityCompat;->checkSelfPermission(Landroid/content/Context;Ljava/lang/String;)I
+
+    move-result v1
+
+    if-nez v1, :perm_ok
+
+    invoke-static {p0}, Ltop/webcat/myapp/utils/RequestPermissionUtils;->requestPermission(Landroid/content/Context;)V
+
+    const-string v0, "\u8bf7\u5148\u5141\u8bb8\u5b58\u50a8\u6743\u9650\uff0c\u7136\u540e\u91cd\u65b0\u70b9\u4e0b\u8f7d"
+
+    const/4 v1, 0x1
+
+    invoke-static {p0, v0, v1}, Landroid/widget/Toast;->makeText(Landroid/content/Context;Ljava/lang/CharSequence;I)Landroid/widget/Toast;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Landroid/widget/Toast;->show()V
+
+    return-void
+
+    :perm_ok
+
     :try_start_0
     sget-boolean v0, Ltop/webcat/myapp/utils/JmDownloader;->sRunning:Z
 
@@ -253,7 +283,7 @@
 
     invoke-virtual {v1, v3}, Lcom/tencent/smtt/sdk/WebSettings;->setUserAgentString(Ljava/lang/String;)V
 
-    const/4 v3, 0x2
+    const/4 v3, 0x0
 
     invoke-virtual {v1, v3}, Lcom/tencent/smtt/sdk/WebSettings;->setMixedContentMode(I)V
 

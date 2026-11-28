@@ -2,6 +2,40 @@
 
 每个版本的 APK 都附 SHA-256，下载后可以自己核对（手机上的文件管理器、电脑上的 `sha256sum` 都行）。
 
+## 1.2.0 — 2026-11-28
+
+去广告重做 + 网络层拦截，修复下载接口与保存。
+
+**去广告**
+
+- 不再写死广告类名：先找页面里的 `AD` 标记（`.group-notice`），向上取最外层随机类名
+  （如 `ae65e2-f_1`、`c01fba-d3_89`），再按类名整组删除，含 `_mbf3d`、`_sticky2` 等变体
+- 兜底识别没有 `AD` 标记的广告位（`div[data-group][data-show]`）
+- `FirstFragment$1` 新增 `shouldInterceptRequest`（String / WebResourceRequest 两个版本），
+  命中广告域名直接返回空响应：
+  - `pngnew.hzhcbkj.cn`
+  - `hzhcbkj.cn` + `/static/resources/`
+  - `18comic.vip` + `/static/resources/`
+- 广告图不再下载、不再抢漫画图带宽；DOM 层 `perf.js` 继续清理广告位
+- 删除首次进入的年龄确认弹窗（`#billboard-modal`）及遮罩
+
+**下载**
+
+- 下载接口按 `www.cdngwc.net → www.cdngwc.club → www.cdngwc.cc` 顺序自动回退
+  （`.cc` 的 `/comic_read` 已 404）
+- 无存储权限时提前提示「请先允许存储权限」，不再「成功 N / 失败 0」却没有文件
+- `JmZipPacker` 直接写目标 zip，去掉 `.tmp` + rename（rename 失败会误报成功）
+
+| 项 | 值 |
+|---|---|
+| 文件 | `JMway-1.2.0.apk` |
+| 大小 | 3,639,618 字节 |
+| SHA-256 | `493523156c39ed64dbff19b06f5dd57e18d951e438c681939ed587281bc55e6c` |
+| versionName / versionCode | 1.2.0 / 101013 |
+
+> 1.2.0 的 `classes.dex` 是 dex 039（API 29），Android 9 及以下无法加载；
+> 1.1.4 及更早仍是旧格式，支持 Android 4.4+。
+
 ## 1.1.4 — 2026-11-14
 
 检查更新和下载改走 GitHub 加速通道，国内网络不用再干等。

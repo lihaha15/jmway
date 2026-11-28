@@ -110,7 +110,7 @@
 
     move-result-object p1
 
-    const-string v3, ".tmp"
+    const-string v3, ""
 
     invoke-virtual {p1, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
@@ -315,31 +315,6 @@
 
     .line 85
     :cond_af
-    invoke-virtual {v1}, Ljava/io/File;->exists()Z
-
-    move-result p0
-
-    if-eqz p0, :cond_b8
-
-    invoke-virtual {v1}, Ljava/io/File;->delete()Z
-
-    .line 86
-    :cond_b8
-    invoke-virtual {v2, v1}, Ljava/io/File;->renameTo(Ljava/io/File;)Z
-
-    move-result p0
-
-    if-nez p0, :cond_c3
-
-    .line 87
-    invoke-virtual {v2}, Ljava/io/File;->getAbsolutePath()Ljava/lang/String;
-
-    move-result-object p0
-
-    return-object p0
-
-    .line 89
-    :cond_c3
     invoke-virtual {v1}, Ljava/io/File;->getAbsolutePath()Ljava/lang/String;
 
     move-result-object p0

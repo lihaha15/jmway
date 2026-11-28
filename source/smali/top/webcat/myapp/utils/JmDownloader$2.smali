@@ -108,7 +108,7 @@
 
     move-result-object v7
 
-    if-eqz v7, :cond_74
+    if-nez v7, :pack_fail
 
     invoke-static {v3}, Ltop/webcat/myapp/utils/JmZipPacker;->deleteTree(Ljava/lang/String;)Z
 
@@ -131,6 +131,28 @@
     move-result-object v7
 
     const-string v8, ".zip"
+
+    invoke-virtual {v7, v8}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v7
+
+    invoke-virtual {v7}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object p1
+
+
+    goto :cond_74
+
+    :pack_fail
+    new-instance v7, Ljava/lang/StringBuilder;
+
+    invoke-direct {v7}, Ljava/lang/StringBuilder;-><init>()V
+
+    invoke-virtual {v7, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v7
+
+    const-string v8, "\uff0c\u4fdd\u5b58\u5931\u8d25\uff0c\u8bf7\u5728\u8bbe\u7f6e\u91cc\u5141\u8bb8\u5b58\u50a8\u6743\u9650"
 
     invoke-virtual {v7, v8}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 

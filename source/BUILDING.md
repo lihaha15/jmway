@@ -25,6 +25,12 @@
 | `MyJavascriptInterface.smali` | 新增 `getVersionName()` 和 `downloadApk(url, fileName)` | 1.1.3 |
 | `assets/webcat/update.js` | 检查更新逻辑（新增文件） | 1.1.3 |
 | `assets/webcat/update.js` | 检查更新 / 下载改走 GitHub 加速通道，失败回落直连 | 1.1.4 |
+| `FirstFragment$1.smali` | 新增 `shouldInterceptRequest`，网络层拦截广告域名 | 1.2.0 |
+| `JmDownloader.smali` | 下载前检查存储权限，缺权限时提示并停止 | 1.2.0 |
+| `JmDownloader$2.smali` | 打包失败时提示「保存失败」 | 1.2.0 |
+| `JmZipPacker.smali` | 直接写目标 zip，去掉 `.tmp` + rename | 1.2.0 |
+| `assets/webcat/downloader.html` | 下载接口按 `.net → .club → .cc` 回退 | 1.2.0 |
+| `assets/webcat/perf.js` | 动态类名去广告、删除年龄验证弹窗 | 1.2.0 |
 | `assets/webcat/index.html` | 首页加「检查更新」按钮、版本号占位、更新弹窗 | 1.1.3 |
 | `assets/webcat/ui.css` | 按钮 / 弹窗 / Toast 样式 | 1.1.3 |
 
@@ -95,6 +101,9 @@
 
 ## 注意
 
+- 1.2.0 的 `classes.dex` 是 dex 039（`Opcodes.forApi(29)` 合并），Android 9 及以下无法加载；
+  1.1.4 及更早仍是旧格式，支持 Android 4.4+。要兼容旧设备需要把 dex 重新按低 API 合并，
+  但原 dex 含高版本指令，未验证可行。
 - 用 apktool 回编有时会改 dex 顺序或资源表，装完可能闪退；更稳的做法是用 MT 管理器直接改 dex 里的类再回填，这也是本项目实际用的方式。
 - 签名一旦换了，旧版本就不能覆盖安装，只能卸载重装。
 - 仓库里的 APK 是签名过的成品，不是让你自己编的工程；改完必须重新签名才能装。
