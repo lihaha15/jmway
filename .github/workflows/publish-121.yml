@@ -1,0 +1,25 @@
+name: publish-1.2.1-release
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create release and upload APK
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view v1.2.1 >/dev/null 2>&1 || gh release create v1.2.1 \
+            --title "JMway 1.2.1" \
+            --notes "从 1.2.1 起漫画下载功能已彻底删除（引擎、隐藏 WebView、JSBridge、zip 打包全部移除），下载按钮保留占位并提示「下载功能已移除」。图片加载优化：移除每页 286KB vConsole 注入，perf.js 改低频轻量版。后续版本计划加入持久化登录功能。
+
+SHA-256: 0bbc56d8a9e51b89fdaa1bae9ae44aa98426ae447a745705a71b1a3e6a7f80f3
+大小: 3,684,669 字节
+版本: 1.2.1 (versionCode 101033)
+签名证书 SHA-256: fa4253c61bbf980bfab56897110b4998a1244011a3bce13ec7fc74bbf37dd654
+详见 README.md 与 CHANGELOG.md。"
+          gh release upload v1.2.1 JMway-1.2.1.apk --clobber
