@@ -2,6 +2,36 @@
 
 每个版本的 APK 都附 SHA-256，下载后可以自己核对（手机上的文件管理器、电脑上的 `sha256sum` 都行）。
 
+## 1.2.1 — 2026-12-27
+
+漫画下载功能彻底删除 + 图片加载优化。
+
+**下载功能删除**
+
+- 移除整套下载链路：隐藏 WebView、`JmDownloader$1`–`$7`、`JmZipPacker`、`assets/webcat/downloader.html`
+- `JmDownloader.start` 只剩占位，点击下载按钮弹出「下载功能已移除」提示，不再建 WebView、请求网络或写文件
+- 悬浮下载球与下载按钮保留占位，供后续功能挂接
+- 不再生成 `JM<漫画号>.zip`；旧版本已下好的 zip 不受影响，需自行清理
+
+**图片加载优化**
+
+- 移除 `FirstFragment$1.onPageFinished` 中每页注入的 286KB vConsole
+- `assets/webcat/perf.js` 改为低频轻量版：去掉每秒 `setInterval`、每 2 秒全页 XPath、批量改写图片 `decoding`/`fetchpriority`，只保留一次性 preconnect/dns-prefetch 与低频去广告
+
+**计划**
+
+- 后续版本将加入持久化登录功能，本版不含
+
+| 项 | 值 |
+|---|---|
+| 文件 | `JMway-1.2.1.apk` |
+| 大小 | 3,684,669 字节 |
+| SHA-256 | `0bbc56d8a9e51b89fdaa1bae9ae44aa98426ae447a745705a71b1a3e6a7f80f3` |
+| versionName / versionCode | 1.2.1 / 101033 |
+
+> 签名证书未变（SHA-256 `fa4253c61bbf980bfab56897110b4998a1244011a3bce13ec7fc74bbf37dd654`），
+> 可从 1.1.x / 1.2.0 直接覆盖安装，无需卸载。
+
 ## 1.2.0 — 2026-11-28
 
 去广告重做 + 网络层拦截，修复下载接口与保存。
